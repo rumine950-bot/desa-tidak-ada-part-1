@@ -31,8 +31,12 @@ jobs:
 
           cd "$WORKDIR"
           if [ -f package.json ]; then
-            npm ci --no-audit --no-fund || npm install
+            npm install --no-audit --no-fund
           fi
+
+          export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
+          npx playwright install chromium --with-deps || npx playwright install chromium --force || true
+
           chmod +x render_30fps.sh
           ./render_30fps.sh
 
