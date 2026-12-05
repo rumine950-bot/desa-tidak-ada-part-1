@@ -15,12 +15,21 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install FFmpeg & unzip
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg unzip
+
+      - name: Extract zip archive
+        run: unzip -o Desa_Project_30fps.zip -d extracted
 
       - name: Run render script
-        working-directory: desa
         run: |
+          if [ -d "extracted/desa" ]; then
+            WORKDIR="extracted/desa"
+          else
+            WORKDIR="extracted"
+          fi
+
+          cd "$WORKDIR"
           if [ -f package.json ]; then
             npm ci --no-audit --no-fund || npm install
           fi
@@ -32,5 +41,5 @@ jobs:
         with:
           name: desa-30fps-video
           path: |
-            desa/*.mp4
-            desa/output/**
+            extracted/**/*.mp4
+            extracted/**/output/**
