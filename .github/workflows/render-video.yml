@@ -43,6 +43,8 @@ jobs:
           fi
 
           CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+          export CHROME_BIN
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$CHROME_BIN"
           echo "Detected browser: $CHROME_BIN"
 
           if [ -n "$CHROME_BIN" ]; then
@@ -50,26 +52,24 @@ jobs:
             mkdir -p "$(dirname "$TARGET_SHELL")"
             ln -sf "$CHROME_BIN" "$TARGET_SHELL"
 
-            node -e '
-              const fs = require("fs");
-              const p = "render.mjs";
-              if (fs.existsSync(p)) {
-                let code = fs.readFileSync(p, "utf8");
-                code = code.replace(
-                  /\.launch\(\s*\{/g,
-                  `.launch({ executablePath: process.env.CHROME_BIN || "${CHROME_BIN}", `
-                );
-                code = code.replace(
-                  /\.launch\(\s*\)/g,
-                  `.launch({ executablePath: process.env.CHROME_BIN || "${CHROME_BIN}", headless: true })`
-                );
-                fs.writeFileSync(p, code);
-              }
-            '
+            node - <<'EOF'
+const fs = require("fs");
+const p = "render.mjs";
+const bin = process.env.CHROME_BIN;
+if (fs.existsSync(p) && bin) {
+  let code = fs.readFileSync(p, "utf8");
+  code = code.replace(
+    /\.launch\(\s*\{/g,
+    `.launch({ executablePath: process.env.CHROME_BIN || ${JSON.stringify(bin)}, `
+  );
+  code = code.replace(
+    /\.launch\(\s*\)/g,
+    `.launch({ executablePath: process.env.CHROME_BIN || ${JSON.stringify(bin)}, headless: true })`
+  );
+  fs.writeFileSync(p, code);
+}
+EOF
           fi
-
-          export CHROME_BIN
-          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$CHROME_BIN"
 
           sed -i 's/npx playwright install[^;|\n]*/true/g; s/playwright install[^;|\n]*/true/g' render_30fps.sh render.mjs 2>/dev/null || true
 
