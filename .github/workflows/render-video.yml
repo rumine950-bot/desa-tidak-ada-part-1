@@ -1,59 +1,36 @@
+name: Render 30fps Video
 
-  name: Desa_Project_30fps.zip
-  mime_type: application/zip
-  compressed_size_bytes: 11261950
-  total_size_bytes: 12985071
-  total_entries: 17
+on:
+  workflow_dispatch:
 
-contents:
-  - path: desa/
-    type: directory
-  - path: desa/render_30fps.sh
-    type: file
-    size_bytes: 845
-  - path: desa/web/
-    type: directory
-  - path: desa/web/three.module.js
-    type: file
-    size_bytes: 1272972
-  - path: desa/web/toonbase.js
-    type: file
-    size_bytes: 56979
-  - path: desa/web/cast.js
-    type: file
-    size_bytes: 13078
-  - path: desa/web/chartest.html
-    type: file
-    size_bytes: 1321
-  - path: desa/web/index.html
-    type: file
-    size_bytes: 167
-  - path: desa/web/story.js
-    type: file
-    size_bytes: 16017
-  - path: desa/web/main.js
-    type: file
-    size_bytes: 30561
-  - path: desa/web/paint.js
-    type: file
-    size_bytes: 12589
-  - path: desa/cap.ass
-    type: file
-    size_bytes: 12470
-  - path: desa/words.json
-    type: file
-    size_bytes: 5046
-  - path: desa/voice.mp3
-    type: file
-    size_bytes: 976153
-  - path: desa/package.json
-    type: file
-    size_bytes: 103
-  - path: desa/music.wav
-    type: file
-    size_bytes: 10584044
-  - path: desa/render.mjs
-    type: file
-    size_bytes: 2726
-```[cite: 1]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Run render script
+        working-directory: desa
+        run: |
+          if [ -f package.json ]; then
+            npm ci --no-audit --no-fund || npm install
+          fi
+          chmod +x render_30fps.sh
+          ./render_30fps.sh
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: desa-30fps-video
+          path: |
+            desa/*.mp4
+            desa/output/**
