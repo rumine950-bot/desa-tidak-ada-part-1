@@ -40,6 +40,8 @@ jobs:
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$CHROME_BIN"
           export CHROME_PATH="$CHROME_BIN"
 
+          sed -i 's/npx playwright install[^;|\n]*/true/g; s/playwright install[^;|\n]*/true/g' render_30fps.sh render.mjs 2>/dev/null || true
+
           chmod +x render_30fps.sh
           ./render_30fps.sh
 
